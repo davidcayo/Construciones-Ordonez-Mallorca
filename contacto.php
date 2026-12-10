@@ -9,7 +9,7 @@ if (!defined("PHP_EOL")) define("PHP_EOL", "\r\n");
 // Example $address = "joe.doe@yourdomain.com";
 
 $email = "pedroparkerd@gmail.com";
-$address = "web@https://cordial-slategray-cheetah-46.hostingersite.com";
+$address = "web@cordial-slategray-cheetah-46.hostingersite.com";
 
 ///////////////////////////////////////////////////////////////////////////
 //
