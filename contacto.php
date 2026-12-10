@@ -8,8 +8,8 @@ if (!defined("PHP_EOL")) define("PHP_EOL", "\r\n");
 // Enter the $email $address that you want to emails to be sent to.
 // Example $address = "joe.doe@yourdomain.com";
 
-$email = "pedroparkerd@gmail.com";
-$address = "web@cordial-slategray-cheetah-46.hostingersite.com";
+$address = "pedroparkerd@gmail.com";
+$from    = "web@cordial-slategray-cheetah-46.hostingersite.com";
 
 ///////////////////////////////////////////////////////////////////////////
 //
@@ -93,7 +93,7 @@ if (!empty($website)) $e_reply .= " Their website address is $website.";
 
 $msg = wordwrap($e_body . $e_affair .  $e_content . $e_reply, 70);
 
-$headers = "From: $email" . PHP_EOL;
+$headers = "From: $from" . PHP_EOL;
 $headers .= "Reply-To: $email" . PHP_EOL;
 $headers .= "MIME-Version: 1.0" . PHP_EOL;
 $headers .= "Content-type: text/plain; charset=utf-8" . PHP_EOL;
@@ -103,7 +103,7 @@ $headers .= "Content-Transfer-Encoding: quoted-printable" . PHP_EOL;
  ini_set('smtp_port', "25");
  ini_set('sendmail_from', "email@domain.com"); */
 
-if (mail($address, $subject, $msg, $headers)) {
+if (mail($address, $subject, $msg, $headers, "-f" . $from)) {
 
 	// Email has sent successfully, echo a success page.
 	header("Location: mensaje.html");
