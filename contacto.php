@@ -1,21 +1,28 @@
 <?php
+
+use PHPMailer\PHPMailer\PHPMailer;
+use PHPMailer\PHPMailer\Exception;
+
+require __DIR__ . '/PHPMailer/src/Exception.php';
+require __DIR__ . '/PHPMailer/src/PHPMailer.php';
+require __DIR__ . '/PHPMailer/src/SMTP.php';
+
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') exit;
 
 // ---------------- CONFIGURACIÓN ----------------
-// Dónde recibes los mensajes (puede ser tu Gmail o un buzón del dominio)
-$address = "pedroparkerd@gmail.com";
+$smtp_host = "smtp.hostinger.com";
+$smtp_port = 465;
+$smtp_user = "contacto@construccionesav.com";
+$smtp_pass = "Contactoconstruccionesav#123";
 
-// Remitente: DEBE ser un buzón creado en Hostinger con tu dominio
-$from = "contacto@construccionesav.com";
+// Dónde recibes los mensajes (tu Gmail de prueba; luego el oficial)
+$address = "pedroparkerd@gmail.com";
 // -----------------------------------------------
 
-// Leer campos de forma explícita (sin extract)
 function campo($k)
 {
-	$v = isset($_POST[$k]) && is_string($_POST[$k]) ? trim($_POST[$k]) : '';
-	return $v;
+	return isset($_POST[$k]) && is_string($_POST[$k]) ? trim($_POST[$k]) : '';
 }
-// Quitar saltos de línea para evitar inyección de cabeceras
 function limpia($s)
 {
 	return str_replace(["\r", "\n", "%0a", "%0d"], ' ', $s);
@@ -28,7 +35,7 @@ $phone    = limpia(campo('phone'));
 $website  = limpia(campo('website'));
 $comments = campo('comments');
 
-// Honeypot anti-spam: añade en el HTML un campo oculto name="hp_url"
+// Honeypot anti-spam (campo oculto name="hp_url" en el formulario)
 if (campo('hp_url') !== '') exit;
 
 // Validación
@@ -44,27 +51,39 @@ if ($error !== '') {
 	exit;
 }
 
-// Construir el correo
-$subject = "Has sido contactado por $name";
-$subject = mb_encode_mimeheader($subject, 'UTF-8');
-
-$body  = "Has sido contactado por $name con el siguiente mensaje:" . PHP_EOL . PHP_EOL;
-$body .= "Asunto: $affair" . PHP_EOL . PHP_EOL;
-$body .= "Mensaje:" . PHP_EOL . $comments . PHP_EOL . PHP_EOL;
+// Cuerpo del mensaje
+$body  = "Has sido contactado por $name con el siguiente mensaje:\n\n";
+$body .= "Asunto: $affair\n\n";
+$body .= "Mensaje:\n$comments\n\n";
 $body .= "Puedes contactar con $name por email: $email";
 if ($phone !== '')   $body .= " o por teléfono: $phone";
 if ($website !== '') $body .= ". Su web es: $website";
-$body = wordwrap($body, 70);
 
-$headers  = "From: Web Construcciones AV <$from>" . PHP_EOL;
-$headers .= "Reply-To: $email" . PHP_EOL;
-$headers .= "MIME-Version: 1.0" . PHP_EOL;
-$headers .= "Content-Type: text/plain; charset=utf-8" . PHP_EOL;
-$headers .= "Content-Transfer-Encoding: 8bit" . PHP_EOL;
+$mail = new PHPMailer(true);
 
-if (mail($address, $subject, $body, $headers, "-f" . $from)) {
+try {
+	$mail->isSMTP();
+	$mail->Host       = $smtp_host;
+	$mail->SMTPAuth   = true;
+	$mail->Username   = $smtp_user;
+	$mail->Password   = $smtp_pass;
+	$mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;
+	$mail->Port       = $smtp_port;
+	$mail->CharSet    = 'UTF-8';
+
+	// El From SIEMPRE es tu buzón; el visitante va en Reply-To
+	$mail->setFrom($smtp_user, 'Web Construcciones AV');
+	$mail->addAddress($address);
+	$mail->addReplyTo($email, $name);
+
+	$mail->Subject = "Has sido contactado por $name";
+	$mail->Body    = $body;
+
+	$mail->send();
 	header("Location: mensaje.html");
 	exit;
-} else {
+} catch (Exception $e) {
+	// Para depurar, descomenta la línea siguiente (y quítala después):
+	// echo 'Error: ' . $mail->ErrorInfo;
 	echo 'No se pudo enviar el mensaje. Inténtalo de nuevo más tarde.';
 }
