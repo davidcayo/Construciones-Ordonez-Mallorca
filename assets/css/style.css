@@ -2331,6 +2331,6 @@ section {
 @media (max-width: 370px) {
   #hero .btn-hero {
     margin-left: -2rem;
-    width: calc(100% + 4rem);
+    width: calc(100% + 2rem);
   }
 }
