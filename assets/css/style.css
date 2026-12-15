@@ -2308,3 +2308,29 @@ section {
   color: #fff;
   /* sin esto, el a:hover global lo pone verde sobre verde */
 }
+
+/* Botón del hero: ancho completo en móvil */
+@media (max-width: 767px) {
+  #hero .btn-hero {
+    display: block;
+    width: 100%;
+    font-weight: 700;
+  }
+}
+
+/* Botón del hero: ancho completo en móvil */
+@media (max-width: 767px) {
+  #hero .btn-hero {
+    display: block;
+    width: 100%;
+    font-weight: 700;
+  }
+}
+
+/* En pantallas muy pequeñas, alinearlo con el título desplazado */
+@media (max-width: 370px) {
+  #hero .btn-hero {
+    margin-left: -2rem;
+    width: calc(100% + 4rem);
+  }
+}
