@@ -9,15 +9,13 @@ require __DIR__ . '/PHPMailer/src/SMTP.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') exit;
 
-// ---------------- CONFIGURACIÓN ----------------
-$smtp_host = "smtp.hostinger.com";
-$smtp_port = 465;
-$smtp_user = "contacto@construccionesav.com";
-$smtp_pass = "Contactoconstruccionesav#123";
-
-// Dónde recibes los mensajes (tu Gmail de prueba; luego el oficial)
-$address = "pedroparkerd@gmail.com";
-// -----------------------------------------------
+// Cargar la configuración del correo (contraseña fuera del código)
+$archivo = __DIR__ . '/config-correo.php';
+if (!is_file($archivo)) {
+	http_response_code(500);
+	exit('Falta el archivo config-correo.php en el servidor.');
+}
+$cfg = require $archivo;
 
 function campo($k)
 {
@@ -32,55 +30,46 @@ $name     = limpia(campo('name'));
 $email    = limpia(campo('email'));
 $affair   = limpia(campo('affair'));
 $phone    = limpia(campo('phone'));
-$website  = limpia(campo('website'));
 $comments = campo('comments');
 
-// Honeypot anti-spam (campo oculto name="hp_url" en el formulario)
+// Honeypot anti-spam
 if (campo('hp_url') !== '') exit;
 
 // Validación
 $error = '';
-if ($comments === '') {
-	$error = 'Por favor, escribe tu mensaje.';
-}
-if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-	$error = 'Por favor, introduce un email válido.';
-}
+if ($comments === '') $error = 'Por favor, escribe tu mensaje.';
+if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) $error = 'Por favor, introduce un email válido.';
 if ($error !== '') {
 	echo '<div class="error_message">' . htmlspecialchars($error) . '</div>';
 	exit;
 }
 
-// Cuerpo del mensaje
 $body  = "Has sido contactado por $name con el siguiente mensaje:\n\n";
 $body .= "Asunto: $affair\n\n";
 $body .= "Mensaje:\n$comments\n\n";
 $body .= "Puedes contactar con $name por email: $email";
-if ($phone !== '')   $body .= " o por teléfono: $phone";
-if ($website !== '') $body .= ". Su web es: $website";
+if ($phone !== '') $body .= " o por teléfono: $phone";
 
 $mail = new PHPMailer(true);
-
 try {
 	$mail->isSMTP();
-	$mail->Host       = $smtp_host;
+	$mail->Host       = $cfg['host'];
 	$mail->SMTPAuth   = true;
-	$mail->Username   = $smtp_user;
-	$mail->Password   = $smtp_pass;
+	$mail->Username   = $cfg['user'];
+	$mail->Password   = $cfg['pass'];
 	$mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;
-	$mail->Port       = $smtp_port;
+	$mail->Port       = $cfg['port'];
 	$mail->CharSet    = 'UTF-8';
 
-	// El From SIEMPRE es tu buzón; el visitante va en Reply-To
-	$mail->setFrom($smtp_user, 'Web Construcciones AV');
-	$mail->addAddress($address);
+	$mail->setFrom($cfg['user'], 'Web Construcciones AV');
+	$mail->addAddress($cfg['destino']);
 	$mail->addReplyTo($email, $name);
 
 	$mail->Subject = "Has sido contactado por $name";
 	$mail->Body    = $body;
 
 	$mail->send();
-	header("Location: mensaje.html");
+	header('Location: mensaje.html');
 	exit;
 } catch (Exception $e) {
 	// Para depurar, descomenta la línea siguiente (y quítala después):
