@@ -2334,3 +2334,63 @@ section {
     width: calc(100% + 4rem);
   }
 }
+
+/* Sección Proyectos */
+#works {
+  padding: 60px 0;
+  background: #fff;
+}
+
+.proyecto-intro {
+  margin-bottom: 35px;
+}
+
+.proyecto-intro h4 {
+  font-size: 24px;
+  font-weight: 700;
+  color: #111;
+  margin-bottom: 15px;
+}
+
+.proyecto-intro p {
+  color: #333;
+  margin-bottom: 15px;
+}
+
+.proyecto-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.proyecto-item {
+  display: block;
+  overflow: hidden;
+  border-radius: 4px;
+  aspect-ratio: 4 / 3;
+  background: #eee;
+}
+
+.proyecto-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform .4s;
+}
+
+.proyecto-item:hover img {
+  transform: scale(1.06);
+}
+
+@media (max-width: 991px) {
+  .proyecto-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 575px) {
+  .proyecto-grid {
+    gap: 8px;
+  }
+}
