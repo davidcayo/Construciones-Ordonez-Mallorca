@@ -1,0 +1,2 @@
+RewriteEngine On
+RewriteRule ^about-us/?$ /about-us.html [R=301,L]
